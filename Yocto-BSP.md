@@ -1,22 +1,19 @@
 # Introduction
-==============
 This section provides a quick guide to 
 * Build Yocto image with meta-xilinx provided by Digilent
 * Testing the image 
 
 ##  Prerequisites
-=================
 * Internet access
 
 ## Notes
-========
 * Ensure Yocto build is not over NFS/CIFD
 * Only support jethro release at this point
 
 ## Preparation
-==============
 Fetch/clone the required layer repos and assume the layer repos are store in
 "~/tmp/layers" folder.
+
     $ export layer_root=${HOME}/tmp/layers
     $ mkdir -p $layer_root
     $ git clone -b jethro git://git.yoctoproject.org/poky.git
@@ -26,10 +23,10 @@ Fetch/clone the required layer repos and assume the layer repos are store in
 
 
 ## Initialize build directory
-===========================
 This section provides the general step to create and config the build directory
 
 Follow the commands to create a build directory "${HOME}/tmp/zybo-hdmi_out-zynq7"
+
     $ cd ${HOME}/tmp
     $ . ${layer_root}/poky/oe-init-build-env zybo-hdmi_out-zynq7
     $ tree .
@@ -40,20 +37,20 @@ Follow the commands to create a build directory "${HOME}/tmp/zybo-hdmi_out-zynq7
             └── templateconf.cfg
 oe-init-build-env generates some generic configuration files in the build/conf
 directory.
-    * The "bblayer.conf" file defines layers that are include in the build
-    * The "local.conf" file defines the configuration of the build.
+* The "bblayer.conf" file defines layers that are include in the build
+* The "local.conf" file defines the configuration of the build.
 
 ### Add required layers
-=======================
 Add meta-oe and meta-xilinx layer to the BBLAYERS variable
+
     $ cd ${HOME}/tmp/zybo-hdmi_out-zynq7
     $ sed -i "/meta-yocto-bsp/a \  ${layer_root}/meta-openembedded/meta-oe \\\ " conf/bblayers.conf
     $ sed -i "/meta-yocto-bsp/a \  ${layer_root}/meta-xilinx \\\ " conf/bblayers.conf
-    you can also use vim/nano/other editor to add the layer to conf/bblayers.conf
+you can also use vim/nano/other editor to add the layer to conf/bblayers.conf
 
 If you check the conf/bblayers.conf, you should see similar output to the follows:
-        LCONF_VERSION = "6"
 
+        LCONF_VERSION = "6"
         BBPATH = "${TOPDIR}"
         BBFILES ?= ""
 
@@ -71,82 +68,108 @@ If you check the conf/bblayers.conf, you should see similar output to the follow
 Where the ${HOME} is the path to your home directory.
 
 ### Customize the build configuration
-=====================================
 The variables you need to customize:
-    * MACHINE
+* MACHINE
 
-[MACHINE]
-MACHINE defines the target build machine. In our case, it is zynq-hdmi_out-zynq7.
+[MACHINE]:
+Defines the target build machine. In our case, it is zynq-hdmi_out-zynq7.
 Modify the conf/local.conf to correct MACHINE with the following commands.
+
     $ export MACHINE="zybo-hdmi_out-zynq7"
     $ sed -i "s/MACHINE ??= \"qemux86\"/MACHINE ?= \"${MACHINE}\"/" conf/local.conf
-    or you can use text editor replacing the following
+
+or you can use text editor replacing the following
+
         MACHINE ?= "qemux86"
-    with
+
+with
+
         MACHINE ?= "zybo-hdmi_out-zynq7"
 
-Optional variables you may need to customize:
-    * DL_DIR
-    * SSTATE_DIR
-    * TMPDIR
-    * PACKAGE_CLASSES
+Optional variables you may want to customize:
+* DL_DIR
+* SSTATE_DIR
+* TMPDIR
+* PACKAGE_CLASSES
 
-[DL_DIR]
+[DL_DIR]:
 Defines where the upstream source code tarballs are stored. This allows multiple
 builds without re-download the source code again.
 
-[SSTATE_DIR]
+[SSTATE_DIR]:
 Defines where to store the shared state files. It also allows multiple build
 share the same state files and speed up the build processes.
 
-[TMPDIR]
-Define where to store the build outputs.  Please DONOT try to share this
-directory with other builds.
+[TMPDIR]:
+Define where to store the build outputs. Not recommended to share with other
+builds.
 
 [PACKAGE_CLASSES]
 Defines which packing formats to enable and used in the system.
 
-[Useful link](http://www.yoctoproject.org/docs/2.0/ref-manual/ref-manual.html#speeding-up-the-build)
+[Useful link](http://www.yoctoproject.org/docs/2.0/ref-manual/ref-manual.html#speeding-up-the-build) to speed up the build.
 
 ### Set up preferred kernel and u-boot
-==============================
 Since there are multiple u-boot/kernel recipes can be use for zynq-hdmi_out-zynq7
 machine. We will need to define the preferred provider by adding the following
 lines to conf/local.conf file
+
     PREFERRED_PROVIDER_virtual/bootloader = "u-boot-digilent-dev"
     PREFERRED_PROVIDER_u-boot = "u-boot-digilent-dev"
     PREFERRED_PROVIDER_virtual/kernel = "linux-digilent-dev"
+
 or
+
     $ echo 'PREFERRED_PROVIDER_virtual/bootloader = "u-boot-digilent-dev"' >> conf/local.conf
     $ echo 'PREFERRED_PROVIDER_u-boot = "u-boot-digilent-dev"' >> conf/local.conf
     $ echo 'PREFERRED_PROVIDER_virtual/kernel = "linux-digilent-dev"' >> conf/local.conf
 
-
-### including additional pacakges
-=================================
+### Including additional pacakges
 An example of adding mtd-utils to the image. Add the following line to
 conf/local.conf file
+
     IMAGE_INSTALL_append = "mtd-utils"
 
-### kernel configuration
-Enter kernel menuconfig for the preferred kernel. 
+### Kernel configuration
+Enter kernel menuconfig for the preferred kernel.
+
     $ bitbake virtual/kernel -c menuconfig
+
 or specific kernel receipt
+
     $ bitbake linux-digilent-dev -c menuconfig
 
-
-## build
-========
+## Build
 Build image-core-minimal run:
-    $ $ bitbake image-core-minimal
 
+    $ bitbake image-core-minimal
 
-## useful commands
+## Useful commands
 Show list of package available in the yocto recipes
+
     $ bitbake -s
-    or
+or
+
     $ bitbake-layers show-recipes
-Removes all output files and shared state cache for a target
+
+Removes all output files and shared state cache for a target. Becareful
+of using this command. This will force everything to be rebuild from scratch.
+
     $ bitbake cleansstate
-Removes all output files and shared state cache for a pkgname
-    $ bitbake -c cleansstate <pkgname>
+
+Removes all output files and shared state cache for a recipe
+
+    $ bitbake -c cleansstate <recipe name>
+
+Build specific pkg, linux-digilent-dev as an example:
+
+    $ bitbake linux-digilent-dev
+
+
+List out the task available for a recipe, linux-digilent-dev as an example:
+
+    $ bitbake -c listtasks linux-digilent-dev
+
+Run specific task for a recipe, linux-digilent-dev as an example:
+
+    $ bitbake -c deploy linux-digilent-dev
