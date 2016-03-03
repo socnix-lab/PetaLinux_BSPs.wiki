@@ -140,9 +140,22 @@ or specific kernel receipt
     $ bitbake linux-digilent-dev -c menuconfig
 
 ## Build
-Build image-core-minimal run:
+### minimal image
+Build core-image-minimal run:
 
     $ bitbake core-image-minimal
+
+### sato image
+Image with Sato, a mobile environment and visual style for mobile devices.
+The image supports X11 with a Sato theme, Pimlico applications, and contains
+terminal, editor, and file manager. To build it run:
+
+    $ bitbake core-image-sato
+
+You can also append xterm to the image by adding the "xterm" to 
+IMAGE_INSTALL_append variable in conf/local.conf file. e.g.
+
+    IMAGE_INSTALL_append = " mtd-utils xterm"
 
 ## Useful commands
 Show list of package available in the yocto recipes
