@@ -128,7 +128,7 @@ or
 An example of adding mtd-utils to the image. Add the following line to
 conf/local.conf file
 
-    IMAGE_INSTALL_append = "mtd-utils"
+    IMAGE_INSTALL_append = " mtd-utils"
 
 ### Kernel configuration
 Enter kernel menuconfig for the preferred kernel.
@@ -142,7 +142,7 @@ or specific kernel receipt
 ## Build
 Build image-core-minimal run:
 
-    $ bitbake image-core-minimal
+    $ bitbake core-image-minimal
 
 ## Useful commands
 Show list of package available in the yocto recipes
