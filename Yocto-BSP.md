@@ -189,6 +189,37 @@ IMAGE_INSTALL_append variable in conf/local.conf file. e.g.
 
     IMAGE_INSTALL_append = " mtd-utils xterm"
 
+### build products
+if you did not specify your own TMPDIR in local.conf, the default TMPDIR is under the
+build directory, in this case, it should ${HOME}/tmp/${target_machine}/tmp. Image stores
+at {HOME}/tmp/${target_machine}/tmp/deploy/images/zybo-linux-bd-zynq7. You can find a
+list of build images in the directory. 
+
+    ${IMG_TYPE} refers to the build image, for example, core-image-minimal.
+    ${target_machine} refers to zybo-linux-bd-zynq7
+
+File | Description
+--- | --- 
+boot.bin | Zynq Boot Image that only contents the U-Boot SPL
+download.bit | FPGA bitstream if applicable 
+fit.itb | fitImage with kernel + dtb + rootfs
+sdroot-fitImage | fitImage with modified dtb which use use SD root (second partition of SD)
+uImage | U-Boot image format of kernel image
+linux.bin | Linux kernel in binary format
+modules-${target_machine}.tgz | Kernel modules
+sdimg | SD card image that can be used to program SD with dd (Linux/MAC) or Win32DiskImage(Windows)
+system.dtb | Device Tree Binary (DTB)
+uImage-its-${target_machine}.its | its that used to create the fitImage
+u-boot.bin | U-Boot binary file
+u-boot-dtb.bin | U-Boot binary file with DTB
+u-boot-dtb.img | U-Boot image format of u-boot-dtb.bin
+u-boot-spl.bin | SPL Preloader Binary
+${IMG_TYPE}-${target_machine}.cpio | Root filesystem in cpio archive format
+${IMG_TYPE}-${target_machine}.cpio.gz.uboot | Root filesystem in U-Boot image format with compression
+${IMG_TYPE}-${target_machine}.ext4 | Root filesystem as ext4 image
+
+###  Using sdimg
+
 ## Useful commands
 Show list of package available in the yocto recipes
 
