@@ -18,9 +18,7 @@ Fetch/clone the required layer repos and assume the layer repos are store in
     $ mkdir -p $layer_root
     $ git clone -b jethro git://git.yoctoproject.org/poky.git
     $ git clone -b jethro git://git.openembedded.org/meta-openembedded
-    $ git clone -b jethro https://github.com/Digilent/meta-xilinx.git
-
-
+    $ git clone -b jethro https://github.com/Digilent/meta-xilinx.git  [fixme]
 
 ## Initialize build directory
 This section provides the general step to create and config the build directory
