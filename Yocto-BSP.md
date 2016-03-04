@@ -172,6 +172,11 @@ A image provides a console based Linux OS. Build core-image-minimal run:
 
     $ bitbake core-image-minimal
 
+Intall alsa-utils to test the audio on the zybo-linux-bd-zynq7 machine(still issues)
+by adding "alsa-utils" to IMAGE_INSTALL_append variable in the conf/local.conf file
+
+    IMAGE_INSTALL_append = " mtd-utils alsa-utils"
+
 ### sato image
 Image with Sato, a mobile environment and visual style for mobile devices.
 The image supports X11 with a Sato theme, Pimlico applications, and contains
