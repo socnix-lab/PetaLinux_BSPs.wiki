@@ -5,6 +5,25 @@ This section provides a quick guide to
 
 ##  Prerequisites
 * Internet access
+* required tools
+  * git
+  * repo
+
+### Install git
+Ubuntu:
+
+    $ sudo apt-get install git-core
+
+### Install repo [Optinal]
+Repo is a tool that makes it easier to work with Git in the context of Android.
+We use it to simplify the process of preparing yocto layers.
+
+    $ mkdir ~/bin
+    $ PATH=~/bin:$PATH
+    $ curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+    $ chmod a+x ~/bin/repo
+
+[repo command reference](https://source.android.com/source/using-repo.html)
 
 ## Notes
 * Ensure Yocto build is not over NFS/CIFD
@@ -14,11 +33,21 @@ This section provides a quick guide to
 Fetch/clone the required layer repos and assume the layer repos are store in
 "~/tmp/layers" folder.
 
+    $ export branch=jethro
     $ export layer_root=${HOME}/tmp/layers
     $ mkdir -p $layer_root
-    $ git clone -b jethro git://git.yoctoproject.org/poky.git
-    $ git clone -b jethro git://git.openembedded.org/meta-openembedded
-    $ git clone -b jethro https://github.com/Digilent/meta-xilinx.git  [fixme]
+    $ cd $layer_root
+
+using git
+
+    $ git clone -b ${branch} git://git.yoctoproject.org/poky.git
+    $ git clone -b ${branch} git://git.openembedded.org/meta-openembedded
+    $ git clone -b ${branch} https://github.com/Digilent/meta-xilinx.git
+
+or using repo
+
+    $ repo init -u https://github.com/Digilent/meta-manifest.git -b ${branch}
+    $ repo sync
 
 ## Initialize build directory
 This section provides the general step to create and config the build directory
