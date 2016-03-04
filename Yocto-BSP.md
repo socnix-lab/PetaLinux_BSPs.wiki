@@ -196,7 +196,7 @@ at {HOME}/tmp/${target_machine}/tmp/deploy/images/zybo-linux-bd-zynq7. You can f
 list of build images in the directory. 
 
     ${IMG_TYPE} refers to the build image, for example, core-image-minimal.
-    ${target_machine} refers to zybo-linux-bd-zynq7
+    ${target_machine} refers to zybo-linux-bd-zynq7 in this example.
 
 File | Description
 --- | --- 
