@@ -52,10 +52,11 @@ or using repo
 ## Initialize build directory
 This section provides the general step to create and config the build directory
 
-Follow the commands to create a build directory "${HOME}/tmp/zybo-hdmi_out-zynq7"
+Follow the commands to create a build directory "${HOME}/tmp/zybo-linux-bd-zynq7"
 
     $ cd ${HOME}/tmp
-    $ . ${layer_root}/poky/oe-init-build-env zybo-hdmi_out-zynq7
+    $ export target_machine="zybo-linux-bd-zynq7"
+    $ . ${layer_root}/poky/oe-init-build-env ${target_machine}
     $ tree .
         .
         └── conf
@@ -70,7 +71,7 @@ directory.
 ### Add required layers
 Add meta-oe and meta-xilinx layer to the BBLAYERS variable
 
-    $ cd ${HOME}/tmp/zybo-hdmi_out-zynq7
+    $ cd ${HOME}/tmp/${target_machine}
     $ sed -i "/meta-yocto-bsp/a \  ${layer_root}/meta-openembedded/meta-oe \\\ " conf/bblayers.conf
     $ sed -i "/meta-yocto-bsp/a \  ${layer_root}/meta-xilinx \\\ " conf/bblayers.conf
 you can also use vim/nano/other editor to add the layer to conf/bblayers.conf
@@ -102,8 +103,7 @@ The variables you need to customize:
 Defines the target build machine. In our case, it is zynq-hdmi_out-zynq7.
 Modify the conf/local.conf to correct MACHINE with the following commands.
 
-    $ export MACHINE="zybo-hdmi_out-zynq7"
-    $ sed -i "s/MACHINE ??= \"qemux86\"/MACHINE ?= \"${MACHINE}\"/" conf/local.conf
+    $ sed -i "s/MACHINE ??= \"qemux86\"/MACHINE ?= \"${target_machine}\"/" conf/local.conf
 
 or you can use text editor replacing the following
 
@@ -111,7 +111,7 @@ or you can use text editor replacing the following
 
 with
 
-        MACHINE ?= "zybo-hdmi_out-zynq7"
+        MACHINE ?= "zybo-linux-bd-zynq7"
 
 Optional variables you may want to customize:
 * DL_DIR
@@ -168,7 +168,7 @@ or specific kernel receipt
 
 ## Build
 ### minimal image
-Build core-image-minimal run:
+A image provides a console based Linux OS. Build core-image-minimal run:
 
     $ bitbake core-image-minimal
 
