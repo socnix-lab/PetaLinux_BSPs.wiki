@@ -218,7 +218,34 @@ ${IMG_TYPE}-${target_machine}.cpio | Root filesystem in cpio archive format
 ${IMG_TYPE}-${target_machine}.cpio.gz.uboot | Root filesystem in U-Boot image format with compression
 ${IMG_TYPE}-${target_machine}.ext4 | Root filesystem as ext4 image
 
+### SD boot
+To boot the image with SD, you need to copy three 4 files to the first partition of your
+SD card:
+
+ * boot.bint
+ * fit.itb
+ * download.bit
+ * u-boot-dtb.img
+
+**IMPORTANT Note: User must stop at u-boot and loads the FPGA bitstream manually!!!
+otherwise kernel will not boot**
+
+#### loading bitstream in U-Boot
+Steps to load the download.bit in u-boot.
+
+    u-boot> fatload mmc 0 $load_addr download.bit 
+    u-boot> fpga loadb 0 $load_addr $filesize
+    u-boot> run sdboot
+
 ###  Using sdimg
+You will need a computer with an SD card reader to install the SD image. Please try follow the instruction provided in RPi website while this is under-construction. The steps are the same except pointing the image to sdimg.
+
+Reference of sdimg programming in [RPi website]
+(https://www.raspberrypi.org/documentation/installation/installing-images/)
+on how to program the SD card with the sdimg
+
+**IMPORTANT Note: User must stop at u-boot and loads the FPGA bitstream manually!!!
+otherwise kernel will not boot**
 
 ## Useful commands
 Show list of package available in the yocto recipes
