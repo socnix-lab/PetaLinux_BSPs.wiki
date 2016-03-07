@@ -236,6 +236,15 @@ Steps to load the download.bit in u-boot.
     u-boot> fpga loadb 0 $load_addr $filesize
     u-boot> run sdboot
 
+[Optional] Since the bitstream is not loaded by default, changing the bootcmd
+environment variable to load bitstream before booting kernel can be automated.
+The following steps allows persistent bootcmd environment variable and ensure
+the bitstream loaded before kernel.
+
+    u-boot> set bootcmd fatload mmc 0 \$load_addr download.bit\;fpga loadb 0 \$load_addr \$filesize\;run \$modeboot
+    u-boot> saveenv
+
+
 ###  Using sdimg
 You will need a computer with an SD card reader to install the SD image. Please try follow the instruction provided in RPi website while this is under-construction. The steps are the same except pointing the image to sdimg.
 
