@@ -173,4 +173,18 @@ There are couple methods to test the images.
     For more detailed information, please refer to ["Boot a PetaLinux Image
     on Hardware with SD Card" section of PetaLinux Tools Documentation]
     (http://www.xilinx.com/support/documentation/sw_manuals/petalinux2015_4/ug1144-petalinux-tools-reference-guide.pdf)
-    
+
+# Known issues
+1. Audio:
+  * Playback might get distortion
+    * Canceling playback case the future playback distortion
+    * After recording
+2. HDMI:
+  * Screen does not wake up from screen saver (console blank). Currently we
+  have disable the console blank by default for FrameBuffer console. This is
+  handled by user app **console-blank**.
+3. U-Boot compilation warning due to XYZ redefined: These warning are harmless
+and caused by macro redefined in multiple files. You can remove the warning by
+add undefine the redefined macro in subsystems/linux/configs/u-boot/platform-top.h.
+We have already add a set of "undef" in the file to avoid the warning for
+current configuration.
