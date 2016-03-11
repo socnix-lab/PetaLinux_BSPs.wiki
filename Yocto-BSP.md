@@ -3,11 +3,17 @@ This section provides a quick guide to
 * Build Yocto image with meta-xilinx provided by Digilent
 * Testing the image 
 
+# Prepare build sources and configuration
+This section provides the basic steps to setup build system and configurations
+
 ##  Prerequisites
 * Internet access
 * required tools
   * git
   * repo
+* Vivado tools for JTAG boot
+* SD card for SD Boot + SD Card reader for programing the SD card.
+* Linux workstation - currently tested with 64bit Ubuntu 14.04.4
 
 ### Install git
 Ubuntu:
@@ -165,14 +171,22 @@ or specific kernel receipt
 
     $ bitbake linux-digilent-dev -c menuconfig
 
-## Build
+# Build
+This section provides the basic yocto build
+
+## Yocto default images types
+Yocto poky distribution provides a set of reference image recipe to create
+your own distribution. You can find them under poky directory. In here, we
+only try to build **core-imiage-minimal** and **core-imiage-sato**
+
 ### minimal image
 A image provides a console based Linux OS. Build core-image-minimal run:
 
     $ bitbake core-image-minimal
 
-Intall alsa-utils to test the audio on the zybo-linux-bd-zynq7 machine(still issues)
-by adding "alsa-utils" to IMAGE_INSTALL_append variable in the conf/local.conf file
+Intall alsa-utils to test the audio on the zybo-linux-bd-zynq7 machine
+(still issues, please refer to the known issue section for detail) by adding
+"alsa-utils" to IMAGE_INSTALL_append variable in the conf/local.conf file
 
     IMAGE_INSTALL_append = " mtd-utils alsa-utils"
 
@@ -188,7 +202,7 @@ IMAGE_INSTALL_append variable in conf/local.conf file. e.g.
 
     IMAGE_INSTALL_append = " mtd-utils xterm"
 
-### build products
+## build products
 if you did not specify your own TMPDIR in local.conf, the default TMPDIR is under the
 build directory, in this case, it should ${HOME}/tmp/${target_machine}/tmp. Image stores
 at {HOME}/tmp/${target_machine}/tmp/deploy/images/zybo-linux-bd-zynq7. You can find a
@@ -217,11 +231,45 @@ ${IMG_TYPE}-${target_machine}.cpio | Root filesystem in cpio archive format
 ${IMG_TYPE}-${target_machine}.cpio.gz.uboot | Root filesystem in U-Boot image format with compression
 ${IMG_TYPE}-${target_machine}.ext4 | Root filesystem as ext4 image
 
-### SD boot
+## building SD card image with wic
+wic is a Yocot image tools that allows user to create a bootable sd card image.
+
+    $ wic create -e core-image-minimal ${layer_root}/meta-xilinx/scripts/lib/image/canned-wks/sdimage-xilinx.wks
+
+The outputs show the build information and where the image are stored.
+
+# Boot
+This section provides the basic instruction how you can boot the images with
+Digilent ZYBO development board.
+
+## JTAG boot
+To JTAG boot, please make sure you have Vivado tools installed and sourced.
+In this example, we use Vivado 2015.4 release.
+
+Ensure the board is configured as JTAG boot mode by set **JP5** to **JTAG**
+
+The following steps loads SPL and U-Boot on Zybo with xsdb:
+
+    $ xsdb
+    xsdb> connect
+    xsdb> targets -set -nocase -filter {name =~ "*a9*#0"}
+    xsdb> stop
+    xsdb> dow -data <path to>/u-boot-spl.bin 0x0
+    xsdb> con
+    xsdb> after 1000
+    xsdb> stop
+    xsdb> dow -data <path to>/u-boot-dtb.bin 0x4000000
+    xsdb> rwr pc 0x4000000
+    xsdb> con
+
+You should see u-boot boots on your console.
+
+
+## SD boot
 To boot the image with SD, you need to copy three 4 files to the first partition of your
 SD card:
 
- * boot.bint
+ * boot.bin
  * fit.itb
  * download.bit
  * u-boot-dtb.img
@@ -229,7 +277,7 @@ SD card:
 **IMPORTANT Note: User must stop at u-boot and loads the FPGA bitstream manually!!!
 otherwise kernel will not boot**
 
-#### loading bitstream in U-Boot
+### loading bitstream in U-Boot
 Steps to load the download.bit in u-boot.
 
     u-boot> fatload mmc 0 $load_addr download.bit 
@@ -244,18 +292,34 @@ the bitstream loaded before kernel.
     u-boot> set bootcmd fatload mmc 0 \$load_addr download.bit\;fpga loadb 0 \$load_addr \$filesize\;run \$modeboot
     u-boot> saveenv
 
-
 ###  Using sdimg
-You will need a computer with an SD card reader to install the SD image. Please try follow the instruction provided in RPi website while this is under-construction. The steps are the same except pointing the image to sdimg.
+This requires a computer with an SD card reader to install the SD image
+(sdimg).
 
+The SD image contents two partitions:
+
+1. Fat partition (64MB) which contents:
+  - boot.bin
+  - fit.itb that uses second partition as rootfs
+  - download.bit : hardware bitstream
+2. EXT4 partition (~1.3 X of rootfs size) with yocto rootfs
+
+Using 'dd' command to program the SD Card in Ubuntu:
+
+    $ sudo dd if=<path to sdimg> of=<sd dev node> bs=1M
+
+The \<sd dev node\> is refer to the device node, e.g. /dev/sdg not /dev/sdg1
+or /dev/sdg2. The \<path to sdimg> refer to the sdimg created by Yocto.
+
+Please try follow the instruction provided in RPi website for other operating
+system. The steps are the similar except pointing the image to sdimg.
 Reference of sdimg programming in [RPi website]
 (https://www.raspberrypi.org/documentation/installation/installing-images/)
-on how to program the SD card with the sdimg
 
 **IMPORTANT Note: User must stop at u-boot and loads the FPGA bitstream manually!!!
 otherwise kernel will not boot**
 
-## Useful commands
+# Useful commands
 Show list of package available in the yocto recipes
 
     $ bitbake -s
@@ -284,3 +348,13 @@ List out the task available for a recipe, linux-digilent-dev as an example:
 Run specific task for a recipe, linux-digilent-dev as an example:
 
     $ bitbake -c deploy linux-digilent-dev
+
+
+# Known issues
+1. Audio:
+  * Playback might get distortion
+    * Canceling playback case the future playback distortion
+    * After recording
+2. HDMI:
+  * Screen does not wake up from screen saver (console blank). Currently we
+  have disable the console blank by default for FrameBuffer console and X11.
