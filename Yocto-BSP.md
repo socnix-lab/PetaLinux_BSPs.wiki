@@ -14,7 +14,7 @@ Ubuntu:
 
     $ sudo apt-get install git-core
 
-### Install repo [Optinal]
+### Install repo
 Repo is a tool that makes it easier to work with Git in the context of Android.
 We use it to simplify the process of preparing yocto layers.
 
@@ -38,13 +38,7 @@ Fetch/clone the required layer repos and assume the layer repos are store in
     $ mkdir -p $layer_root
     $ cd $layer_root
 
-using git
-
-    $ git clone -b ${branch} git://git.yoctoproject.org/poky.git
-    $ git clone -b ${branch} git://git.openembedded.org/meta-openembedded
-    $ git clone -b ${branch} https://github.com/Digilent/meta-xilinx.git
-
-or using repo
+Fetch required layers and hardware project with 'repo'
 
     $ repo init -u https://github.com/Digilent/meta-manifest.git -b ${branch}
     $ repo sync
@@ -156,6 +150,11 @@ An example of adding mtd-utils to the image. Add the following line to
 conf/local.conf file
 
     IMAGE_INSTALL_append = " mtd-utils"
+
+Another example of adding kernel modules to the rootfs. Add the following line to
+conf/local.conf file
+
+    IMAGE_INSTALL_append = "kernel-modules"
 
 ### Kernel configuration
 Enter kernel menuconfig for the preferred kernel.
