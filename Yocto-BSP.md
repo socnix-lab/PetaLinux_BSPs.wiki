@@ -137,19 +137,30 @@ Defines which packing formats to enable and used in the system.
 [Useful link](http://www.yoctoproject.org/docs/2.0/ref-manual/ref-manual.html#speeding-up-the-build) to speed up the build.
 
 ### Set up preferred kernel and u-boot
-Since there are multiple u-boot/kernel recipes can be use for zynq-hdmi_out-zynq7
+Since there are multiple u-boot/kernel recipes can be use for zynq-linux-bd-zynq7
 machine. We will need to define the preferred provider by adding the following
 lines to conf/local.conf file
 
-    PREFERRED_PROVIDER_virtual/bootloader = "u-boot-digilent-dev"
-    PREFERRED_PROVIDER_u-boot = "u-boot-digilent-dev"
-    PREFERRED_PROVIDER_virtual/kernel = "linux-digilent-dev"
+    PREFERRED_PROVIDER_virtual/bootloader = "u-boot-digilent"
+    PREFERRED_PROVIDER_u-boot = "u-boot-digilent"
+    PREFERRED_PROVIDER_virtual/kernel = "linux-digilent"
+    PREFERRED_PROVIDER_virtual/boot-bin = "u-boot-digilent"
 
 or
 
-    $ echo 'PREFERRED_PROVIDER_virtual/bootloader = "u-boot-digilent-dev"' >> conf/local.conf
-    $ echo 'PREFERRED_PROVIDER_u-boot = "u-boot-digilent-dev"' >> conf/local.conf
-    $ echo 'PREFERRED_PROVIDER_virtual/kernel = "linux-digilent-dev"' >> conf/local.conf
+    $ echo 'PREFERRED_PROVIDER_virtual/bootloader = "u-boot-digilent"' >> conf/local.conf
+    $ echo 'PREFERRED_PROVIDER_u-boot = "u-boot-digilent"' >> conf/local.conf
+    $ echo 'PREFERRED_PROVIDER_virtual/kernel = "linux-digilent"' >> conf/local.conf
+    $ echo 'PREFERRED_PROVIDER_virtual/boot-bin = "u-boot-digilent"' >> conf/local.conf
+
+Note: currently supported kernel and u-boot recipe are as follows table:
+
+recipe name| Description
+--- | --- 
+linux-digilent | Stable kernel that has been tested - fixed commit id
+linux-digilent-dev | base on latest commit of [linux-digilent](https://github.com/Digilent/u-boot-digilent) master branch
+u-boot-digilent | Stable U-Boot that has been tested - fixed commit id
+u-boot-digilent-dev | base on latest commit of [u-boot-digilent](https://github.com/Digilent/u-boot-digilent) master branch
 
 ### Including additional pacakges
 An example of adding mtd-utils to the image. Add the following line to
@@ -160,7 +171,7 @@ conf/local.conf file
 Another example of adding kernel modules to the rootfs. Add the following line to
 conf/local.conf file
 
-    IMAGE_INSTALL_append = "kernel-modules"
+    IMAGE_INSTALL_append = " kernel-modules"
 
 ### Kernel configuration
 Enter kernel menuconfig for the preferred kernel.
