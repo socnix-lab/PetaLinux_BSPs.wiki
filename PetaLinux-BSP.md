@@ -13,13 +13,22 @@ This section provides a quick guide to
 * Remote repo may requires Internet access
 
 ## Install BSP
-* Method 1: Cloning the bsp with git
+* Method 1: Cloning the projects and BSPswith git
 
-    `git clone <remote repo>`
+    `$ git clone https://github.com/Digilent/petalinux-bsps.git`
 
-* Method 2: Download the bsp file from the internet
+In the petalinux-bsps folder, you will see two folders:
 
-    `petalinux-create -t project -s <path-to-bsp>`
+    * projects: holds the PetaLinux projects in source format. each sub-folder
+      represents a project design and you can run petalinux-xxx commands
+      directly within echo project directory
+    * releases: holds all the PetaLinux BSPs in .bsp fromat that generated base
+      on projects in projects folder. To use the .bsp file, please refer to Method 2.
+
+* Method 2: Download the bsp file from the internet (e.g.
+https://github.com/Digilent/petalinux-bsps)
+
+    `$ petalinux-create -t project -s <path-to-bsp>`
 
 For more detailed information, please refer to ["The petalinux-create Tool"
 section of PetaLinux Command Line Reference documentation]
@@ -105,7 +114,7 @@ Currently, PetaLinux tools does not check if the remote has updated or not.
 In order to fetch the remote repo again or fetch the update. You must run 
 he following command manually:
 
-`$ petalinux-build -c  <COMPONENT> -x mrproper`
+`$ petalinux-build -c <COMPONENT> -x mrproper`
 
 This will remove the existing remote of the specified COMPONENT, where COMPOENT
 can be either "kernel" or "u-boot".
