@@ -25,6 +25,11 @@ In the petalinux-bsps folder, you will see two folders:
     * releases: holds all the PetaLinux BSPs in .bsp fromat that generated base
       on projects in projects folder. To use the .bsp file, please refer to Method 2.
 
+**Important Note**: You must run "petalinux-config" before building the project. The reason
+for this is because git does not revision control empty folders. Currently the zynq_fsbl_bsp
+Makefile does not work property (not triggering rebuild) if the bsp lib (ps7_cortexa9_0/lib)
+directory is missing.
+
 * Method 2: Download the bsp file from the internet (e.g.
 https://github.com/Digilent/petalinux-bsps)
 
